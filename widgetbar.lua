@@ -1,7 +1,6 @@
 local _, ADDONSELF = ...
 local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
-local BattleZoneHelper = ADDONSELF.BattleZoneHelper
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
 local f = CreateFrame("Frame")
@@ -342,6 +341,11 @@ RegEvent("ADDON_LOADED", function()
             UIWidgetTopCenterContainerFrame:StopMovingOrSizing()
         end
 
+        local hideTooltip = function()
+            tooltip:Hide()
+            tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+        end
+
         local num = CreateFrame("Frame", nil, f)
         num:SetSize(35, 42)
 
@@ -388,11 +392,6 @@ RegEvent("ADDON_LOADED", function()
 
             tooltip:Show()
         end
-
-        local hideTooltip = function()
-            tooltip:Hide()
-            tooltip:SetOwner(UIParent, "ANCHOR_NONE")
-        end  
 
         local yellComposition = function(faction)
             if not num.stat then
@@ -541,8 +540,8 @@ RegEvent("ADDON_LOADED", function()
                     local text = scoreButton.name.text:GetText()
 
                     if text and filename then
-                        local color = GetClassColorObj(filename)
-                        scoreButton.name.text:SetText(color:WrapTextInColorCode(text))
+                        local classColor = GetClassColorObj(filename)
+                        scoreButton.name.text:SetText(classColor:WrapTextInColorCode(text))
                     end
                 end
             end

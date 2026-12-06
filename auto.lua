@@ -1,8 +1,6 @@
 local _, ADDONSELF = ...
-local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
-local BattleZoneHelper = ADDONSELF.BattleZoneHelper
 
 local autoleavetime = 120
 
