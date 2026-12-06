@@ -1,6 +1,5 @@
 local _, ADDONSELF = ...
 local L = ADDONSELF.L
-local RegEvent = ADDONSELF.regevent
 local SetConfig = ADDONSELF.SetConfig
 
 

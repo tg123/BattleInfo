@@ -137,7 +137,7 @@ local function SearchDropMenuLoc(showid, offset)
     local queued = 0
 
     for i = 1, MAX_BATTLEFIELD_QUEUES do
-        local status, mapName, instanceID = GetBattlefieldStatus(i)
+        local status = GetBattlefieldStatus(i)
         local current = i == showid 
 
         if current then
@@ -252,7 +252,6 @@ RegEvent("ADDON_LOADED", function()
             FlashClientIcon()
         end
 
-        local tx = self.text:GetText()
         if InCombatLockdown() then
             ADDONSELF.Print(L["Button may not work properly during combat"])
             return

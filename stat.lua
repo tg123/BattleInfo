@@ -72,10 +72,9 @@ local function DrawStat(bgid, i)
         t:SetPoint("TOPLEFT", p, 10, -10)
     end
 
-    local l = -10
-    for i, n in pairs(winratestats) do
+    for idx, n in pairs(winratestats) do
         local t = p:CreateFontString(nil, "ARTWORK", "GameFontWhite")
-        t:SetPoint("TOPLEFT", p, 20, -10 + i * (-20))
+        t:SetPoint("TOPLEFT", p, 20, -10 + idx * (-20))
         -- t:SetText(L["Win rate"] .. " " .. n .. ": " )
         -- labels[bgid] = t
 
@@ -84,8 +83,8 @@ local function DrawStat(bgid, i)
 end
 
 local function UpdateStatLabel(l, n, win, total)
-    local win = win or 0 
-    local total = total or 0
+    win = win or 0
+    total = total or 0
 
     local rate = ""
     if total > 0 then

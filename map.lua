@@ -1,5 +1,4 @@
 local _, ADDONSELF = ...
-local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local RegAddonLoaded = ADDONSELF.regaddonloaded
 
