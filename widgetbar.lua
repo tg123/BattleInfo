@@ -376,10 +376,10 @@ RegEvent("ADDON_LOADED", function()
                 tooltip:AddLine(" ")
             end
 
-            if stat.rank > 0 then
+            if stat.rank > 0 and GetPVPRankInfo then
                 local rank = math.floor(stat.rank / stat.count)
                 local rankName, rankNumber = GetPVPRankInfo(rank, faction)
-                if rankNumber then
+                if rankName and rankNumber then
                     tooltip:AddDoubleLine(L["Avg Rank"], rankName .. " (R" .. rankNumber .. ")")
                     tooltip:AddLine(" ")
                 end
@@ -412,13 +412,16 @@ RegEvent("ADDON_LOADED", function()
                 text = text .. " " .. stat.maxrealm .. ":" .. string.format("%d/%d", stat.maxrealmc, stat.count)
             end
 
-            if stat.rank > 0 then
+            if stat.rank > 0 and GetPVPRankInfo then
                 local rank = math.floor(stat.rank / stat.count)
                 local rankName, rankNumber = GetPVPRankInfo(rank, faction)
-                text = text .. " " .. L["Avg Rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
+                if rankName and rankNumber then
+                    text = text .. " " .. L["Avg Rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
+                end
             end            
 
-            SendChatMessage(text, "INSTANCE_CHAT")
+            local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+            sendChatMessage(text, "INSTANCE_CHAT")
         end
 
 

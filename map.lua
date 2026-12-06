@@ -56,9 +56,11 @@ local function UpdatePinTexture()
             ReplacePinTextureIfNeeded(pin)
         end
     else
+        -- Blizzard no longer exposes UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR; SetAppearanceField ignores nil
+        local defaultUseClassColor = UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR or false
         for _, pin in pairs(AllPins()) do
-            pin:SetAppearanceField("party", "useClassColor", UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR)
-            pin:SetAppearanceField("raid", "useClassColor", UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR)
+            pin:SetAppearanceField("party", "useClassColor", defaultUseClassColor)
+            pin:SetAppearanceField("raid", "useClassColor", defaultUseClassColor)
             pin:UpdateAppearanceData()
         end
     end

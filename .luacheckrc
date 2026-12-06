@@ -88,6 +88,7 @@ read_globals = {
     "SecondsToTime",
     "SendChatMessage",
     "SetSelectedBattlefield",
+    "Settings",
     "strsplit",
     "time",
     "TOTAL",

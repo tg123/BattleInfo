@@ -47,7 +47,22 @@ ADDONSELF.SetConfig = SetConfig
 
 local f = CreateFrame("Frame", nil, UIParent)
 f.name = L["BattleInfo"]
-InterfaceOptions_AddCategory(f)
+if Settings and Settings.RegisterCanvasLayoutCategory then
+    local category = Settings.RegisterCanvasLayoutCategory(f, f.name)
+    Settings.RegisterAddOnCategory(category)
+    ADDONSELF.settingsCategory = category
+elseif InterfaceOptions_AddCategory then
+    InterfaceOptions_AddCategory(f)
+end
+
+ADDONSELF.OpenOptions = function()
+    if ADDONSELF.settingsCategory then
+        Settings.OpenToCategory(ADDONSELF.settingsCategory:GetID())
+    elseif InterfaceOptionsFrame_OpenToCategory then
+        InterfaceOptionsFrame_OpenToCategory(f)
+        InterfaceOptionsFrame_OpenToCategory(f)
+    end
+end
 
 do
     local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
@@ -88,6 +103,9 @@ RegEvent("PLAYER_LOGIN", function()
 
     f.refresh = function()
     end
+
+    f.OnDefault = f.default
+    f.OnRefresh = f.refresh
 
     local base = -50
     local nextpos = function(offset)
