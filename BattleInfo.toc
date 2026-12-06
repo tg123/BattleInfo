@@ -1,4 +1,4 @@
-## Interface: 11509, 20506, 38002
+## Interface: 38002, 30405, 20506, 16001, 11509
 ## X-Curse-Project-ID: 354439
 ## X-Wago-ID: QN5mQ7NB
 ## Title: Battle Info
