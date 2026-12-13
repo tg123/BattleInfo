@@ -2,6 +2,7 @@
 ## X-Curse-Project-ID: 354439
 ## X-Wago-ID: QN5mQ7NB
 ## Title: Battle Info
+## IconTexture: Interface\AddOns\BattleInfo\icon.tga
 ## Title-deDE: @localization(locale="deDE", key="TITLE")@
 ## Title-esES: @localization(locale="esES", key="TITLE")@
 ## Title-esMX: @localization(locale="esMX", key="TITLE")@
