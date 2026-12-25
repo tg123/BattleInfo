@@ -7,13 +7,75 @@ ADDONSELF.Print = function(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|CFFFF0000<|r|CFFFFD100BattleInfo|r|CFFFF0000>|r"..(msg or "nil"))
 end
 
-ADDONSELF.CLASS_LOC = {}
-FillLocalizedClassList(ADDONSELF.CLASS_LOC)
+if LocalizedClassList then
+    ADDONSELF.CLASS_LOC = LocalizedClassList(false)
+else
+    ADDONSELF.CLASS_LOC = {}
+    FillLocalizedClassList(ADDONSELF.CLASS_LOC)
+end
 
 local BattleZoneHelper = {}
 ADDONSELF.BattleZoneHelper = BattleZoneHelper
 
 BattleZoneHelper.IsBCC = (_G.WOW_PROJECT_ID == _G.WOW_PROJECT_BURNING_CRUSADE_CLASSIC)
+
+-- Forever (1.60.x) runs on the mainline UI: no WorldStateScoreFrame and most battlefield globals moved to C_PvP
+ADDONSELF.IsMainlineUI = (C_PvP and C_PvP.GetScoreInfo) ~= nil
+
+-- returns name, faction, rank, classToken
+ADDONSELF.GetPlayerScore = function(index)
+    if ADDONSELF.IsMainlineUI then
+        local info = C_PvP.GetScoreInfo(index)
+        if not info then
+            return
+        end
+
+        -- other fields of info are secret during an active match
+        return info.name, info.faction, info.honorLevel, info.classToken
+    end
+
+    local name, _, _, _, _, faction, rank, _, _, classToken = GetBattlefieldScore(index)
+    return name, faction, rank, classToken
+end
+
+ADDONSELF.GetTeamSize = function(faction)
+    if ADDONSELF.IsMainlineUI then
+        local info = C_PvP.GetTeamInfo(faction)
+        return info and info.size or 0
+    end
+
+    local _, _, _, _, size = GetBattlefieldTeamInfo(faction)
+    return size
+end
+
+ADDONSELF.GetBattleSeconds = function()
+    if ADDONSELF.IsMainlineUI then
+        return C_PvP.GetActiveMatchDuration()
+    end
+
+    return GetBattlefieldInstanceRunTime() / 1000
+end
+
+ADDONSELF.GetRankInfo = function(rank, faction)
+    if GetPVPRankInfo then
+        return GetPVPRankInfo(rank, faction)
+    end
+
+    if ADDONSELF.IsMainlineUI and rank > 0 then
+        -- PVP_RANK_5_x is rank 1
+        return _G["PVP_RANK_" .. (rank + 4) .. "_" .. faction], rank
+    end
+end
+
+-- nil when names carry a surname instead of a realm
+ADDONSELF.GetPlayerRealm = function(name)
+    if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
+        return
+    end
+
+    local _, realm = strsplit("-", name)
+    return realm or GetRealmName()
+end
 
 local function GetMapInfoSafe (id)
     local info = C_Map.GetMapInfo(id)

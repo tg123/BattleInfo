@@ -9,7 +9,7 @@ RegisterKeyChangedCallback("auto_leave_bg_time", function(v)
 end)
 
 local timetoleave = 0
-RegEvent("UPDATE_BATTLEFIELD_STATUS", function()
+ADDONSELF.regbattlestatus(function()
     if GetBattlefieldWinner() and timetoleave == 0 then
         timetoleave = time() + autoleavetime
     end
@@ -32,7 +32,19 @@ end)
 -- end
 
 RegEvent("ADDON_LOADED", function()
-    WorldStateScoreFrameLeaveButton:HookScript("OnUpdate", function()
+    local leaveButton = WorldStateScoreFrameLeaveButton
+    local updater = leaveButton
+    if PVPMatchResults then
+        -- PVPMatchResults rewrites the button text in its own OnUpdate, so run after it
+        leaveButton = PVPMatchResults.buttonContainer.leaveButton
+        updater = PVPMatchResults
+    end
+
+    if not leaveButton then
+        return
+    end
+
+    updater:HookScript("OnUpdate", function()
         if timetoleave == 0 then
             return
         end
@@ -50,7 +62,7 @@ RegEvent("ADDON_LOADED", function()
             LeaveBattlefield()
         end
 
-        WorldStateScoreFrameLeaveButton:SetText(LEAVE_BATTLEGROUND .. GREEN_FONT_COLOR:WrapTextInColorCode("(" .. left .. ")"))
+        leaveButton:SetText(LEAVE_BATTLEGROUND .. GREEN_FONT_COLOR:WrapTextInColorCode("(" .. left .. ")"))
 
     end)
 end)

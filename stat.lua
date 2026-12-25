@@ -18,7 +18,8 @@ local winratestats = {
 
 local panelheight = (#winratestats) * 20
 
-local f = CreateFrame("Frame", nil, HonorFrame or PVPFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
+local honorFrame = HonorFrame or PVPFrame or PVPRankFrame
+local f = CreateFrame("Frame", nil, honorFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
 f:SetBackdrop({ 
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -29,7 +30,12 @@ f:SetBackdrop({
     insets = { left = 4, right = 4, top = 4, bottom = 4 },    
 })
 -- f:SetBackdropColor(0, 0, 0)
-f:SetPoint("TOPLEFT", HonorFrame or PVPFrame, "TOPRIGHT" , -30, -12)
+if honorFrame == PVPRankFrame and CharacterFrameModeTabs then
+    -- side tabs are outside of the right edge of the character frame
+    f:SetPoint("TOPLEFT", CharacterFrameModeTabs, "TOPRIGHT", 0, 18)
+else
+    f:SetPoint("TOPLEFT", honorFrame, "TOPRIGHT" , -30, -12)
+end
 f:SetWidth(495)
 f:SetHeight((30 + panelheight + 10) * (BattleZoneHelper.IsBCC and 4 or 3) + 7)
 
@@ -165,7 +171,7 @@ RegEvent("PLAYER_ENTERING_WORLD", function()
     scorerecorded = false
 end)
 
-RegEvent("UPDATE_BATTLEFIELD_STATUS", function()
+ADDONSELF.regbattlestatus(function()
     if scorerecorded then
         return
     end

@@ -39,6 +39,14 @@ ADDONSELF.regevent = function(event, cb)
     table.insert(m[event] , cb)
 end
 
+ADDONSELF.regbattlestatus = function(cb)
+    ADDONSELF.regevent("UPDATE_BATTLEFIELD_STATUS", cb)
+
+    if C_EventUtils and C_EventUtils.IsEventValid("PVP_MATCH_COMPLETE") then
+        ADDONSELF.regevent("PVP_MATCH_COMPLETE", cb)
+    end
+end
+
 ADDONSELF.regaddonloaded = function(addon, cb)
     if not a[addon] then
         a[addon] = {}

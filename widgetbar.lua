@@ -196,7 +196,7 @@ local function OnUpdate()
     ShowAll()
     UpdatepiritHealerText()
 
-    f.elapselabel:SetText(SecondsToTime(GetBattlefieldInstanceRunTime()/1000))
+    f.elapselabel:SetText(SecondsToTime(ADDONSELF.GetBattleSeconds()))
 
     RequestBattlefieldScoreData()
 end
@@ -240,7 +240,7 @@ RegEvent("UPDATE_BATTLEFIELD_SCORE", function()
     }
 
     for i = 1, 80 do
-        local playerName, _, _, _, _, faction, rank, _, _, filename = GetBattlefieldScore(i)
+        local playerName, faction, rank, filename = ADDONSELF.GetPlayerScore(i)
 
         if filename then
             if not stat[faction].class[filename] then
@@ -249,26 +249,23 @@ RegEvent("UPDATE_BATTLEFIELD_SCORE", function()
 
             stat[faction].class[filename] = stat[faction].class[filename] + 1
 
-            local _, realm = strsplit("-", playerName)
-            realm = realm or GetRealmName()
+            local realm = ADDONSELF.GetPlayerRealm(playerName)
 
-            if not stat[faction].realm[realm] then
-                stat[faction].realm[realm] = 0
-            end
-            
-            stat[faction].realm[realm] = stat[faction].realm[realm] + 1
+            if realm then
+                stat[faction].realm[realm] = (stat[faction].realm[realm] or 0) + 1
 
-            if stat[faction].maxrealmc < stat[faction].realm[realm] then
-                stat[faction].maxrealmc = stat[faction].realm[realm]
-                stat[faction].maxrealm  = realm
+                if stat[faction].maxrealmc < stat[faction].realm[realm] then
+                    stat[faction].maxrealmc = stat[faction].realm[realm]
+                    stat[faction].maxrealm  = realm
+                end
             end
 
             stat[faction].rank = stat[faction].rank + rank
         end
     end
 
-    local _, _, _, _, numHorde = GetBattlefieldTeamInfo(FACTION_HORDE)
-    local _, _, _, _, numAlliance = GetBattlefieldTeamInfo(FACTION_ALLIANCE)
+    local numHorde = ADDONSELF.GetTeamSize(FACTION_HORDE)
+    local numAlliance = ADDONSELF.GetTeamSize(FACTION_ALLIANCE)
     
     stat[FACTION_HORDE].count = numHorde
     stat[FACTION_ALLIANCE].count = numAlliance
@@ -376,9 +373,9 @@ RegEvent("ADDON_LOADED", function()
                 tooltip:AddLine(" ")
             end
 
-            if stat.rank > 0 and GetPVPRankInfo then
+            if stat.rank > 0 then
                 local rank = math.floor(stat.rank / stat.count)
-                local rankName, rankNumber = GetPVPRankInfo(rank, faction)
+                local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
                     tooltip:AddDoubleLine(L["Avg Rank"], rankName .. " (R" .. rankNumber .. ")")
                     tooltip:AddLine(" ")
@@ -412,18 +409,36 @@ RegEvent("ADDON_LOADED", function()
                 text = text .. " " .. stat.maxrealm .. ":" .. string.format("%d/%d", stat.maxrealmc, stat.count)
             end
 
-            if stat.rank > 0 and GetPVPRankInfo then
+            if stat.rank > 0 then
                 local rank = math.floor(stat.rank / stat.count)
-                local rankName, rankNumber = GetPVPRankInfo(rank, faction)
+                local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
                     text = text .. " " .. L["Avg Rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
                 end
             end            
 
+            -- addons can not send chat while this restriction is active
+            if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
+                ADDONSELF.Print(text)
+                return
+            end
+
             local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
             sendChatMessage(text, "INSTANCE_CHAT")
         end
 
+        -- faction tabs of the score board, which one exists depends on the client
+        local hookScoreTabs = function(id, faction)
+            for _, prefix in ipairs({"WorldStateScoreFrameTab", "PVPScoreboardTab", "PVPScoreFrameTab"}) do
+                local tab = _G[prefix .. id]
+                if tab then
+                    tab:HookScript("OnEnter", function()
+                        showTooltip(faction)
+                    end)
+                    tab:HookScript("OnLeave", hideTooltip)
+                end
+            end
+        end
 
 
         do
@@ -436,11 +451,8 @@ RegEvent("ADDON_LOADED", function()
             t:SetScript("OnEnter", function()
                 showTooltip(FACTION_ALLIANCE)
             end)
-            WorldStateScoreFrameTab2:HookScript("OnEnter", function()
-                showTooltip(FACTION_ALLIANCE)
-            end)
             t:SetScript("OnLeave", hideTooltip)
-            WorldStateScoreFrameTab2:HookScript("OnLeave", hideTooltip)            
+            hookScoreTabs(2, FACTION_ALLIANCE)
             t:RegisterForDrag("LeftButton")
             t:SetScript("OnDragStart", dragStart)
             t:SetScript("OnDragStop", dragStop)
@@ -462,11 +474,8 @@ RegEvent("ADDON_LOADED", function()
             t:SetScript("OnEnter", function()
                 showTooltip(FACTION_HORDE)
             end)
-            WorldStateScoreFrameTab3:HookScript("OnEnter", function()
-                showTooltip(FACTION_HORDE)
-            end)
             t:SetScript("OnLeave", hideTooltip)
-            WorldStateScoreFrameTab3:HookScript("OnLeave", hideTooltip)               
+            hookScoreTabs(3, FACTION_HORDE)
             t:RegisterForDrag("LeftButton")
             t:SetScript("OnDragStart", dragStart)
             t:SetScript("OnDragStop", dragStop)
@@ -528,7 +537,20 @@ RegEvent("ADDON_LOADED", function()
             color = v
             pcall(WorldStateScoreFrame_Update)
         end)   
-        
+
+        if PVPCellNameMixin then
+            hooksecurefunc(PVPCellNameMixin, "Populate", function(cell, rowData)
+                local classColor = color and rowData.classToken and GetClassColorObj(rowData.classToken)
+                if classColor then
+                    cell.text:SetVertexColor(classColor:GetRGB())
+                end
+            end)
+        end
+
+        if not WorldStateScoreFrame_Update then
+            return
+        end
+
         hooksecurefunc("WorldStateScoreFrame_Update", function() 
             if not color then
                 return
