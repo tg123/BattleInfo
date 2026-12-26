@@ -5,6 +5,7 @@ f:RegisterEvent("ADDON_LOADED")
 
 local m = {}
 local a = {}
+ADDONSELF.events = m
 
 f:SetScript("OnEvent", function(self, event, ...)
     if event == "ADDON_LOADED" then
@@ -37,6 +38,14 @@ ADDONSELF.regevent = function(event, cb)
 
     f:RegisterEvent(event)
     table.insert(m[event] , cb)
+end
+
+ADDONSELF.regbattlestatus = function(cb)
+    ADDONSELF.regevent("UPDATE_BATTLEFIELD_STATUS", cb)
+
+    if C_EventUtils and C_EventUtils.IsEventValid("PVP_MATCH_COMPLETE") then
+        ADDONSELF.regevent("PVP_MATCH_COMPLETE", cb)
+    end
 end
 
 ADDONSELF.regaddonloaded = function(addon, cb)

@@ -1,0 +1,49 @@
+name: Localization
+
+# Uploads the phrases and translations of locales.lua to WowAce. Phrases that exist only there are kept.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - locales.lua
+      - .github/workflows/localization.yml
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Upload
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          project=$(sed -n 's/^## X-Curse-Project-ID: *\([0-9]*\).*/\1/p' BattleInfo.toc)
+
+          # enUS first, it creates the phrases that the other languages translate
+          for language in enUS deDE esES esMX frFR itIT koKR ptBR ruRU zhCN zhTW; do
+            lua5.1 ci/export_locale.lua "$language" > phrases.txt
+
+            status=$(curl -sS -o response.txt -w '%{http_code}' \
+              -H "X-Api-Token: $CF_API_KEY" \
+              -F "metadata={\"language\": \"$language\", \"formatType\": \"TableAdditions\", \"missing-phrase-handling\": \"DoNothing\"}" \
+              -F "localizations=<phrases.txt" \
+              "https://legacy.curseforge.com/api/projects/$project/localization/import")
+
+            echo "$language: HTTP $status, $(wc -l < phrases.txt) phrases"
+            if [ "$status" != 200 ]; then
+              cat response.txt
+              exit 1
+            fi
+          done

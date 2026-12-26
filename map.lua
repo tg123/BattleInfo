@@ -4,6 +4,11 @@ local RegAddonLoaded = ADDONSELF.regaddonloaded
 
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
+-- the mainline UI already has class colors here, and its own icons tell party from raid members
+if ADDONSELF.IsMainlineUI then
+    return
+end
+
 -- local SCALE = 1.5
 -- local function ResizePin()
 --     BattlefieldMapFrame.groupMembersDataProvider:SetUnitPinSize("player", BATTLEFIELD_MAP_PLAYER_SIZE * SCALE)

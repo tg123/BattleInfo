@@ -11,6 +11,11 @@ files["locales.lua"] = {
     ignore = { "542" }, -- empty if branch for enUS default locale
 }
 
+files["tests/*.lua"] = {
+    globals = { "SLASH_BATTLEINFOTEST1" },
+    read_globals = { "CHARACTER_FRAME_HEIGHT", "C_Timer", "Debugolem", "Enum", "GetBuildInfo", "UnitGUID", "UnitIsGhost" },
+}
+
 globals = {
     "BatteInfoSettings",
     "BatteInfoStat",
@@ -33,7 +38,11 @@ read_globals = {
     "BattlefieldMapFrame",
     "C_ChatInfo",
     "C_CreatureInfo",
+    "C_EventUtils",
     "C_Map",
+    "C_PvP",
+    "CharacterFrameModeTabs",
+    "ChatFrameUtil",
     "C_UI",
     "CreateFrame",
     "date",
@@ -77,13 +86,19 @@ read_globals = {
     "IsControlKeyDown",
     "LEAVE_BATTLEGROUND",
     "LeaveBattlefield",
+    "LocalizedClassList",
     "MAX_BATTLEFIELD_QUEUES",
     "mod",
     "NORMAL_FONT_COLOR",
     "OPTIONS",
+    "PVPCellNameMixin",
     "PVPFrame",
+    "PVPMatchResults",
+    "PVPRankFrame",
+    "PVPReadyDialog",
     "random",
     "RED_FONT_COLOR",
+    "RegionalUniqueNamesEnabled",
     "RequestBattlefieldScoreData",
     "SecondsToTime",
     "SendChatMessage",
@@ -99,7 +114,5 @@ read_globals = {
     "UnitName",
     "WorldStateScoreFrame_Update",
     "WorldStateScoreFrameLeaveButton",
-    "WorldStateScoreFrameTab2",
-    "WorldStateScoreFrameTab3",
     "YELLOW_FONT_COLOR",
 }

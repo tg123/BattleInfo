@@ -3,8 +3,10 @@ local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
-local f = CreateFrame("Frame")
+-- without the parent the UI scale does not apply and the labels drift away from the score widgets
+local f = CreateFrame("Frame", nil, UIParent)
 f:SetAllPoints(UIWidgetTopCenterContainerFrame)
+ADDONSELF.widgetbar = f
 
 -- do
 --     local av = CreateFrame("Frame", nil, f)
@@ -25,11 +27,11 @@ local function GetSpiritHealerText()
 		local c = 31515 -- magic :(
 		local x = mod(c - mod((( GetTime() - spirittime)) * 1000, c), c) / 1000 + 1
 		if x > 30 then
-			return L["Spirit healing ..."]
+			return L["Resurrecting..."]
         end
-		return L["Spirit heal AE in: %s Secs"]:format(GREEN_FONT_COLOR:WrapTextInColorCode(floor(x)))
+		return L["Next resurrection in %s sec"]:format(GREEN_FONT_COLOR:WrapTextInColorCode(floor(x)))
 	else
-		return L["Spirit heal AE: not dead"]
+		return L["Next resurrection: unknown"]
 	end
 end
 
@@ -196,10 +198,11 @@ local function OnUpdate()
     ShowAll()
     UpdatepiritHealerText()
 
-    f.elapselabel:SetText(SecondsToTime(GetBattlefieldInstanceRunTime()/1000))
+    f.elapselabel:SetText(SecondsToTime(ADDONSELF.GetBattleSeconds()))
 
     RequestBattlefieldScoreData()
 end
+f.Update = OnUpdate
 
 -- RegEvent("AREA_POIS_UPDATED", function()
 --     UpdateAlteracNumbers()
@@ -240,7 +243,7 @@ RegEvent("UPDATE_BATTLEFIELD_SCORE", function()
     }
 
     for i = 1, 80 do
-        local playerName, _, _, _, _, faction, rank, _, _, filename = GetBattlefieldScore(i)
+        local playerName, faction, rank, filename = ADDONSELF.GetPlayerScore(i)
 
         if filename then
             if not stat[faction].class[filename] then
@@ -249,26 +252,23 @@ RegEvent("UPDATE_BATTLEFIELD_SCORE", function()
 
             stat[faction].class[filename] = stat[faction].class[filename] + 1
 
-            local _, realm = strsplit("-", playerName)
-            realm = realm or GetRealmName()
+            local realm = ADDONSELF.GetPlayerRealm(playerName)
 
-            if not stat[faction].realm[realm] then
-                stat[faction].realm[realm] = 0
-            end
-            
-            stat[faction].realm[realm] = stat[faction].realm[realm] + 1
+            if realm then
+                stat[faction].realm[realm] = (stat[faction].realm[realm] or 0) + 1
 
-            if stat[faction].maxrealmc < stat[faction].realm[realm] then
-                stat[faction].maxrealmc = stat[faction].realm[realm]
-                stat[faction].maxrealm  = realm
+                if stat[faction].maxrealmc < stat[faction].realm[realm] then
+                    stat[faction].maxrealmc = stat[faction].realm[realm]
+                    stat[faction].maxrealm  = realm
+                end
             end
 
             stat[faction].rank = stat[faction].rank + rank
         end
     end
 
-    local _, _, _, _, numHorde = GetBattlefieldTeamInfo(FACTION_HORDE)
-    local _, _, _, _, numAlliance = GetBattlefieldTeamInfo(FACTION_ALLIANCE)
+    local numHorde = ADDONSELF.GetTeamSize(FACTION_HORDE)
+    local numAlliance = ADDONSELF.GetTeamSize(FACTION_ALLIANCE)
     
     stat[FACTION_HORDE].count = numHorde
     stat[FACTION_ALLIANCE].count = numAlliance
@@ -357,7 +357,7 @@ RegEvent("ADDON_LOADED", function()
         factionLoc[FACTION_ALLIANCE] = C_CreatureInfo.GetFactionInfo(1).name
         factionLoc[FACTION_HORDE] = C_CreatureInfo.GetFactionInfo(2).name
 
-        local showTooltip = function(faction)
+        local showTooltip = function(faction, clickable)
             if not num.stat then
                 return
             end
@@ -376,11 +376,11 @@ RegEvent("ADDON_LOADED", function()
                 tooltip:AddLine(" ")
             end
 
-            if stat.rank > 0 and GetPVPRankInfo then
+            if stat.rank > 0 then
                 local rank = math.floor(stat.rank / stat.count)
-                local rankName, rankNumber = GetPVPRankInfo(rank, faction)
+                local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
-                    tooltip:AddDoubleLine(L["Avg Rank"], rankName .. " (R" .. rankNumber .. ")")
+                    tooltip:AddDoubleLine(L["Average rank"], rankName .. " (R" .. rankNumber .. ")")
                     tooltip:AddLine(" ")
                 end
             end
@@ -388,6 +388,11 @@ RegEvent("ADDON_LOADED", function()
             for c, n in pairs(stat.class) do
                 local color = GetClassColorObj(c)
                 tooltip:AddDoubleLine(color:WrapTextInColorCode(ADDONSELF.CLASS_LOC[c]), n)
+            end
+
+            if clickable then
+                tooltip:AddLine(" ")
+                tooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(L["Click to announce to your team"]))
             end
 
             tooltip:Show()
@@ -412,18 +417,29 @@ RegEvent("ADDON_LOADED", function()
                 text = text .. " " .. stat.maxrealm .. ":" .. string.format("%d/%d", stat.maxrealmc, stat.count)
             end
 
-            if stat.rank > 0 and GetPVPRankInfo then
+            if stat.rank > 0 then
                 local rank = math.floor(stat.rank / stat.count)
-                local rankName, rankNumber = GetPVPRankInfo(rank, faction)
+                local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
-                    text = text .. " " .. L["Avg Rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
+                    text = text .. " " .. L["Average rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
                 end
             end            
 
-            local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-            sendChatMessage(text, "INSTANCE_CHAT")
+            ADDONSELF.SendToTeam(text)
         end
 
+        -- faction tabs of the score board, which one exists depends on the client
+        local hookScoreTabs = function(id, faction)
+            for _, prefix in ipairs({"WorldStateScoreFrameTab", "PVPScoreboardTab", "PVPScoreFrameTab"}) do
+                local tab = _G[prefix .. id]
+                if tab then
+                    tab:HookScript("OnEnter", function()
+                        showTooltip(faction)
+                    end)
+                    tab:HookScript("OnLeave", hideTooltip)
+                end
+            end
+        end
 
 
         do
@@ -434,13 +450,10 @@ RegEvent("ADDON_LOADED", function()
                 yellComposition(FACTION_ALLIANCE)
             end)
             t:SetScript("OnEnter", function()
-                showTooltip(FACTION_ALLIANCE)
-            end)
-            WorldStateScoreFrameTab2:HookScript("OnEnter", function()
-                showTooltip(FACTION_ALLIANCE)
+                showTooltip(FACTION_ALLIANCE, true)
             end)
             t:SetScript("OnLeave", hideTooltip)
-            WorldStateScoreFrameTab2:HookScript("OnLeave", hideTooltip)            
+            hookScoreTabs(2, FACTION_ALLIANCE)
             t:RegisterForDrag("LeftButton")
             t:SetScript("OnDragStart", dragStart)
             t:SetScript("OnDragStop", dragStop)
@@ -454,25 +467,22 @@ RegEvent("ADDON_LOADED", function()
 
         do
             local t =  CreateFrame("Frame", nil, num)
-            t:SetPoint("TOPLEFT", num, 0, -30)
+            t:SetPoint("TOPLEFT", num, 0, -33)
             t:SetSize(35, 21)
             t:SetScript("OnMouseUp", function()
                 yellComposition(FACTION_HORDE)
             end)
             t:SetScript("OnEnter", function()
-                showTooltip(FACTION_HORDE)
-            end)
-            WorldStateScoreFrameTab3:HookScript("OnEnter", function()
-                showTooltip(FACTION_HORDE)
+                showTooltip(FACTION_HORDE, true)
             end)
             t:SetScript("OnLeave", hideTooltip)
-            WorldStateScoreFrameTab3:HookScript("OnLeave", hideTooltip)               
+            hookScoreTabs(3, FACTION_HORDE)
             t:RegisterForDrag("LeftButton")
             t:SetScript("OnDragStart", dragStart)
             t:SetScript("OnDragStop", dragStop)
 
             local l = t:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-            l:SetPoint("TOPLEFT", num, 0, -30)
+            l:SetPoint("TOPLEFT", num, 0, -33)
             f.num.horde = l
             setFontSize(l)
             -- l:SetText("20")
@@ -528,7 +538,20 @@ RegEvent("ADDON_LOADED", function()
             color = v
             pcall(WorldStateScoreFrame_Update)
         end)   
-        
+
+        if PVPCellNameMixin then
+            hooksecurefunc(PVPCellNameMixin, "Populate", function(cell, rowData)
+                local classColor = color and rowData.classToken and GetClassColorObj(rowData.classToken)
+                if classColor then
+                    cell.text:SetVertexColor(classColor:GetRGB())
+                end
+            end)
+        end
+
+        if not WorldStateScoreFrame_Update then
+            return
+        end
+
         hooksecurefunc("WorldStateScoreFrame_Update", function() 
             if not color then
                 return

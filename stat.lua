@@ -5,8 +5,8 @@ local BattleZoneHelper = ADDONSELF.BattleZoneHelper
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
 
-if HONOR_THISWEEK == nil then HONOR_THISWEEK = "This Week" end
-if HONOR_LASTWEEK == nil then HONOR_LASTWEEK = "Last Week" end
+if HONOR_THISWEEK == nil then HONOR_THISWEEK = L["This Week"] end
+if HONOR_LASTWEEK == nil then HONOR_LASTWEEK = L["Last Week"] end
 
 local winratestats = {
     HONOR_TODAY, 
@@ -16,27 +16,50 @@ local winratestats = {
     HONOR_LIFETIME,
 }
 
-local panelheight = (#winratestats) * 20
+-- The panel looks like a part of the window next to it and has the same height.
+-- TBC and Wrath also have HonorFrame, but never open it. PVPRankFrame is the PvP tab of Forever.
+local honorFrame = PVPFrame or HonorFrame or PVPRankFrame
 
-local f = CreateFrame("Frame", nil, HonorFrame or PVPFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
-f:SetBackdrop({ 
-    bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-    edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-    tile = true,
-    tileEdge = true,
-    tileSize = 16,
-    edgeSize = 24,
-    insets = { left = 4, right = 4, top = 4, bottom = 4 },    
-})
--- f:SetBackdropColor(0, 0, 0)
-f:SetPoint("TOPLEFT", HonorFrame or PVPFrame, "TOPRIGHT" , -30, -12)
-f:SetWidth(495)
-f:SetHeight((30 + panelheight + 10) * (BattleZoneHelper.IsBCC and 4 or 3) + 7)
+local COLUMN_WIDTH, MAX_ROWS = 212, 4
+local LEFT, TOP, RIGHT, BOTTOM = 10, 28, 8, 8
+local PANEL_HEIGHT, LINE_ALPHA
+local f
 
-local loc = 30 + panelheight
-local function nextloc()
-    loc = loc - 30 - panelheight
-    return loc
+if honorFrame and honorFrame == PVPRankFrame then
+    PANEL_HEIGHT, LINE_ALPHA = 484, 1
+
+    f = CreateFrame("Frame", nil, honorFrame, "DefaultPanelBaseTemplate")
+    -- the side tabs start 30 below the top of the character frame, this puts both title bars on one line
+    f:SetPoint("TOPLEFT", CharacterFrameModeTabs, "TOPRIGHT", 0, 30)
+
+    local bg = f:CreateTexture(nil, "BACKGROUND")
+    bg:SetAtlas("UI-Character-Info-Stat-BG")
+    bg:SetPoint("TOPLEFT", 8, -20)
+    bg:SetPoint("BOTTOMRIGHT", -2, 2)
+else
+    -- the old windows have a transparent margin around their art
+    PANEL_HEIGHT, LINE_ALPHA = 428, 0.3
+
+    f = CreateFrame("Frame", nil, honorFrame, "DefaultPanelTemplate")
+    f:SetPoint("TOPLEFT", honorFrame, "TOPRIGHT", -32, -13)
+
+    -- this border has a socket for a close button
+    local close = CreateFrame("Button", nil, f, "UIPanelCloseButtonNoScripts")
+    close:SetPoint("TOPRIGHT", 4, 5)
+    close:SetFrameLevel(510)
+    close:SetScript("OnClick", function()
+        f:Hide()
+    end)
+    f.close = close
+end
+f:SetTitle(L["Win Rate"])
+
+ADDONSELF.statpanel = f
+
+-- rows and columns for a number of battlegrounds, a second column only when they do not fit into one
+ADDONSELF.GetStatGrid = function(count, maxRows)
+    local columns = count > maxRows and 2 or 1
+    return math.ceil(count / columns), columns
 end
 
 local function Today()
@@ -45,44 +68,46 @@ end
 
 local labels = {}
 
-local function DrawStat(bgid, i)
-    local p = CreateFrame("Frame", nil, f, BackdropTemplateMixin and "BackdropTemplate" or nil)
-    p:SetBackdrop({ 
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-        edgeSize = 16,
-    })
-    local columnOffset = 235 * math.floor(i / 3)
-    if i % 3 == 0 then
-        loc = 30 + panelheight  -- start new column at the top
-    end
-    p:SetPoint("TOPLEFT", f, 15 + columnOffset, -15 + nextloc())
-    p:SetWidth(230)
-    p:SetHeight(30 + panelheight + 10)
+-- a title bar with one line per period
+local function DrawStat(bgid, row, column, height)
+    local barHeight = height < 110 and 25 or 32
+    local lineHeight = math.min(19, math.floor((height - barHeight) / #winratestats))
 
-    -- p:SetScript("OnMouseUp", function()
-    --     DEFAULT_CHAT_FRAME.editBox:SetText(DEFAULT_CHAT_FRAME.editBox:GetText() .. BattleZoneHelper.BGID_MAPNAME_MAP[bgid] .. " " .. labels[bgid]:GetText())
-    --     DEFAULT_CHAT_FRAME.editBox:Show()
-    -- end)
+    local p = CreateFrame("Frame", nil, f)
+    p:SetPoint("TOPLEFT", f, LEFT + COLUMN_WIDTH * column, -TOP - height * row)
+    p:SetSize(COLUMN_WIDTH, height)
+
+    local bar = p:CreateTexture(nil, "BACKGROUND")
+    bar:SetAtlas("UI-Character-Info-Title")
+    bar:SetSize(196, barHeight - 2)
+    bar:SetPoint("TOP", 0, -2)
+
+    local title = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    title:SetPoint("CENTER", bar, "CENTER", 0, 1)
+    title:SetText(BattleZoneHelper.BGID_MAPNAME_MAP[bgid])
 
     labels[bgid] = {}
+    for idx, n in ipairs(winratestats) do
+        local y = -barHeight - (idx - 1) * lineHeight
 
-    do
-        local t = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        t:SetText(BattleZoneHelper.BGID_MAPNAME_MAP[bgid] .. " " .. L["Win rate"])
-        t:SetPoint("TOPLEFT", p, 10, -10)
-    end
+        if idx % 2 == 0 then
+            local line = p:CreateTexture(nil, "BACKGROUND")
+            line:SetAtlas("UI-Character-Info-Line-Bounce")
+            line:SetAlpha(LINE_ALPHA)
+            line:SetSize(190, lineHeight)
+            line:SetPoint("TOP", 0, y)
+        end
 
-    for idx, n in pairs(winratestats) do
-        local t = p:CreateFontString(nil, "ARTWORK", "GameFontWhite")
-        t:SetPoint("TOPLEFT", p, 20, -10 + idx * (-20))
-        -- t:SetText(L["Win rate"] .. " " .. n .. ": " )
-        -- labels[bgid] = t
+        local name = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        name:SetPoint("LEFT", p, "TOPLEFT", 18, y - lineHeight / 2)
+        name:SetText(n .. ":")
 
-        labels[bgid][n] = t
+        local value = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        value:SetPoint("RIGHT", p, "TOPRIGHT", -18, y - lineHeight / 2)
+        labels[bgid][n] = value
     end
 end
-
-local function UpdateStatLabel(l, n, win, total)
+local function UpdateStatLabel(l, win, total)
     win = win or 0
     total = total or 0
 
@@ -90,7 +115,7 @@ local function UpdateStatLabel(l, n, win, total)
     if total > 0 then
         rate = "= " .. NORMAL_FONT_COLOR:WrapTextInColorCode((math.floor(win / total * 10000) / 100) .. "%")
     end
-    l:SetText(n .. ": " .. string.format("%s/%s %s", GREEN_FONT_COLOR:WrapTextInColorCode(win), YELLOW_FONT_COLOR:WrapTextInColorCode(total), rate))
+    l:SetText(string.format("%s/%s %s", GREEN_FONT_COLOR:WrapTextInColorCode(win), YELLOW_FONT_COLOR:WrapTextInColorCode(total), rate))
 end
 
 local function UpdateStatLabels()
@@ -140,7 +165,7 @@ local function UpdateStatLabels()
         end
 
         for n, l in pairs(ls) do
-            UpdateStatLabel(l, n, stat[n].win, stat[n].total)
+            UpdateStatLabel(l, stat[n].win, stat[n].total)
         end
 
         -- local stat = BatteInfoStat[bgid]
@@ -165,7 +190,7 @@ RegEvent("PLAYER_ENTERING_WORLD", function()
     scorerecorded = false
 end)
 
-RegEvent("UPDATE_BATTLEFIELD_STATUS", function()
+ADDONSELF.regbattlestatus(function()
     if scorerecorded then
         return
     end
@@ -204,30 +229,37 @@ end)
 RegEvent("ADDON_LOADED", function()
     BatteInfoStat = BatteInfoStat or {}
 
-    local i = 0
+    local bgids = {}
     for _, id in pairs(BattleZoneHelper.MAPNAME_BGID_MAP) do
         BatteInfoStat[id] = BatteInfoStat[id] or {
             start = time(),
         }
+        table.insert(bgids, id)
+    end
+    table.sort(bgids)
 
-        if BattleZoneHelper.BGID_MAPNAME_MAP[id] ~= "" then
-            DrawStat(id, i)
-            i = i + 1
-        end
+    local rows, columns = ADDONSELF.GetStatGrid(#bgids, MAX_ROWS)
+    local height = math.floor((PANEL_HEIGHT - TOP - BOTTOM) / rows)
+    for i, id in ipairs(bgids) do
+        DrawStat(id, (i - 1) % rows, math.floor((i - 1) / rows), height)
     end
 
-    if i <= 3 then
-        f:SetWidth(260)
-    end
+    f:SetSize(LEFT + COLUMN_WIDTH * columns + RIGHT, PANEL_HEIGHT)
 
     UpdateStatLabels()
 
+    local enabled = true
     RegisterKeyChangedCallback("stat_window", function(v)
-        if v then
-            f:Show()
-        else
-            f:Hide()
-        end
-    end)   
+        enabled = v
+        -- without a frame to attach to it would float on the screen
+        f:SetShown(v and honorFrame ~= nil)
+    end)
+
+    if honorFrame then
+        -- the close button only hides the panel until the window is opened again
+        honorFrame:HookScript("OnShow", function()
+            f:SetShown(enabled)
+        end)
+    end   
     
 end)
