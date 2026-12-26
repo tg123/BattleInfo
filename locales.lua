@@ -12,8 +12,7 @@ local L = setmetatable({}, {
 
 ADDONSELF.L = L
 
--- English is the key itself. TITLE and TOC_NOTES are only used by the TOC.
--- The packager replaces the localization comments with the translations on WowAce, which win over the ones here.
+-- English is the key itself. The title and notes of the addon list are translated in BattleInfo.toc.
 local locale = GetLocale()
 
 if locale == 'deDE' then
@@ -39,9 +38,6 @@ if locale == 'deDE' then
     L["This Week"] = "Diese Woche"
     L["Last Week"] = "Letzte Woche"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Zeigt auf Schlachtfeldern Teamgrößen, den Countdown des Geistheilers, Siegquoten und mehr. Feedback: farmer1992@gmail.com"
---@localization(locale="deDE", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'esES' then
     L["Loaded. Type /bi for options."] = "Cargado. Escribe /bi para ver las opciones."
     L["Feedback"] = "Comentarios"
@@ -65,9 +61,6 @@ elseif locale == 'esES' then
     L["This Week"] = "Esta semana"
     L["Last Week"] = "Semana pasada"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Muestra en los campos de batalla el tamaño de los equipos, la cuenta atrás de resurrección, los porcentajes de victorias y más. Comentarios: farmer1992@gmail.com"
---@localization(locale="esES", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'esMX' then
     L["Loaded. Type /bi for options."] = "Cargado. Escribe /bi para ver las opciones."
     L["Feedback"] = "Comentarios"
@@ -91,9 +84,6 @@ elseif locale == 'esMX' then
     L["This Week"] = "Esta semana"
     L["Last Week"] = "Semana pasada"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Muestra en los campos de batalla el tamaño de los equipos, la cuenta regresiva de resurrección, los porcentajes de victorias y más. Comentarios: farmer1992@gmail.com"
---@localization(locale="esMX", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'frFR' then
     L["Loaded. Type /bi for options."] = "Chargé. Tapez /bi pour ouvrir les options."
     L["Feedback"] = "Commentaires"
@@ -117,9 +107,6 @@ elseif locale == 'frFR' then
     L["This Week"] = "Cette semaine"
     L["Last Week"] = "Semaine dernière"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Affiche sur les champs de bataille la taille des équipes, le compte à rebours de résurrection, les taux de victoire et plus encore. Commentaires : farmer1992@gmail.com"
---@localization(locale="frFR", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'itIT' then
     L["Loaded. Type /bi for options."] = "Caricato. Digita /bi per le opzioni."
     L["Feedback"] = "Commenti"
@@ -143,9 +130,6 @@ elseif locale == 'itIT' then
     L["This Week"] = "Questa settimana"
     L["Last Week"] = "Settimana scorsa"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Mostra nei campi di battaglia la dimensione delle squadre, il conto alla rovescia della resurrezione, le percentuali di vittoria e altro. Commenti: farmer1992@gmail.com"
---@localization(locale="itIT", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'koKR' then
     L["Loaded. Type /bi for options."] = "불러왔습니다. /bi 를 입력하면 설정이 열립니다."
     L["Feedback"] = "의견 보내기"
@@ -169,9 +153,6 @@ elseif locale == 'koKR' then
     L["This Week"] = "이번 주"
     L["Last Week"] = "지난 주"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "전장에서 팀 인원, 부활 시간, 승률 등을 보여 줍니다. 의견: farmer1992@gmail.com"
---@localization(locale="koKR", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'ptBR' then
     L["Loaded. Type /bi for options."] = "Carregado. Digite /bi para abrir as opções."
     L["Feedback"] = "Comentários"
@@ -195,9 +176,6 @@ elseif locale == 'ptBR' then
     L["This Week"] = "Esta semana"
     L["Last Week"] = "Semana passada"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Mostra nos campos de batalha o tamanho das equipes, a contagem regressiva de ressurreição, as taxas de vitória e muito mais. Comentários: farmer1992@gmail.com"
---@localization(locale="ptBR", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'ruRU' then
     L["Loaded. Type /bi for options."] = "Загружено. Введите /bi, чтобы открыть настройки."
     L["Feedback"] = "Отзывы"
@@ -221,9 +199,6 @@ elseif locale == 'ruRU' then
     L["This Week"] = "За эту неделю"
     L["Last Week"] = "За прошлую неделю"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo"
-    L["TOC_NOTES"] = "Показывает на полях боя численность команд, время до воскрешения, процент побед и многое другое. Отзывы: farmer1992@gmail.com"
---@localization(locale="ruRU", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'zhCN' then
     L["Loaded. Type /bi for options."] = "已加载，输入 /bi 打开设置。"
     L["Feedback"] = "反馈"
@@ -247,9 +222,6 @@ elseif locale == 'zhCN' then
     L["This Week"] = "本周"
     L["Last Week"] = "上周"
     L["BattleInfo"] = "BattleInfo"
-    L["TITLE"] = "BattleInfo 战场助手"
-    L["TOC_NOTES"] = "在战场中显示双方人数、复活倒计时、胜率等信息。反馈：farmer1992@gmail.com"
---@localization(locale="zhCN", format="lua_additive_table", handle-unlocalized="comment")@
 elseif locale == 'zhTW' then
     L["Loaded. Type /bi for options."] = "已載入，輸入 /bi 開啟設定。"
     L["Feedback"] = "問題與建議"
@@ -273,7 +245,4 @@ elseif locale == 'zhTW' then
     L["This Week"] = "本週"
     L["Last Week"] = "上週"
     L["BattleInfo"] = "戰場資訊增強"
-    L["TITLE"] = "戰場資訊增強"
-    L["TOC_NOTES"] = "在戰場中顯示雙方人數、復活倒數、勝率等資訊。問題與建議：farmer1992@gmail.com"
---@localization(locale="zhTW", format="lua_additive_table", handle-unlocalized="comment")@
 end

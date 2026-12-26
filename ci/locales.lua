@@ -1,4 +1,4 @@
--- Reads the phrases used by the addon and the translations in locales.lua. Used by run.lua and export_locale.lua.
+-- Reads the phrases used by the addon and the translations in locales.lua. Used by run.lua.
 
 local HERE = arg[0]:match("(.-)[/\\][^/\\]+$") or "."
 local ROOT = HERE .. "/.."
@@ -6,12 +6,6 @@ local ROOT = HERE .. "/.."
 local M = {}
 
 M.LANGUAGES = {"deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW"}
-
--- phrases that only the TOC uses
-M.TOC_PHRASES = {
-    TITLE = "BattleInfo",
-    TOC_NOTES = "Shows team sizes, a resurrection countdown, win rates and more in battlegrounds. Feedback: farmer1992@gmail.com",
-}
 
 function M.TocFiles()
     local files = {}
@@ -24,12 +18,21 @@ function M.TocFiles()
     return files
 end
 
+-- the "## Name: value" lines of the TOC
+function M.TocFields()
+    local fields = {}
+    for line in io.lines(ROOT .. "/BattleInfo.toc") do
+        local name, value = line:match("^## ([^:]+):%s*(.-)%s*$")
+        if name then
+            fields[name] = value
+        end
+    end
+    return fields
+end
+
 -- all phrases with their English text
 function M.English()
     local phrases = {}
-    for phrase, text in pairs(M.TOC_PHRASES) do
-        phrases[phrase] = text
-    end
     for _, file in ipairs(M.TocFiles()) do
         if file ~= "locales.lua" and not file:match("^tests/") then
             for line in io.lines(ROOT .. "/" .. file) do

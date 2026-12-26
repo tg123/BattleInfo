@@ -3,27 +3,27 @@
 ## X-Wago-ID: QN5mQ7NB
 ## Title: Battle Info
 ## IconTexture: Interface\AddOns\BattleInfo\icon.tga
-## Title-deDE: @localization(locale="deDE", key="TITLE")@
-## Title-esES: @localization(locale="esES", key="TITLE")@
-## Title-esMX: @localization(locale="esMX", key="TITLE")@
-## Title-frFR: @localization(locale="frFR", key="TITLE")@
-## Title-itIT: @localization(locale="itIT", key="TITLE")@
-## Title-koKR: @localization(locale="koKR", key="TITLE")@
-## Title-ptBR: @localization(locale="ptBR", key="TITLE")@
-## Title-ruRU: @localization(locale="ruRU", key="TITLE")@
-## Title-zhCN: @localization(locale="zhCN", key="TITLE")@
-## Title-zhTW: @localization(locale="zhTW", key="TITLE")@
-## Notes: @localization(locale="enUS", key="TOC_NOTES")@
-## Notes-deDE: @localization(locale="deDE", key="TOC_NOTES")@
-## Notes-esES: @localization(locale="esES", key="TOC_NOTES")@
-## Notes-esMX: @localization(locale="esMX", key="TOC_NOTES")@
-## Notes-frFR: @localization(locale="frFR", key="TOC_NOTES")@
-## Notes-itIT: @localization(locale="itIT", key="TOC_NOTES")@
-## Notes-koKR: @localization(locale="koKR", key="TOC_NOTES")@
-## Notes-ptBR: @localization(locale="ptBR", key="TOC_NOTES")@
-## Notes-ruRU: @localization(locale="ruRU", key="TOC_NOTES")@
-## Notes-zhCN: @localization(locale="zhCN", key="TOC_NOTES")@
-## Notes-zhTW: @localization(locale="zhTW", key="TOC_NOTES")@
+## Title-deDE: BattleInfo
+## Title-esES: BattleInfo
+## Title-esMX: BattleInfo
+## Title-frFR: BattleInfo
+## Title-itIT: BattleInfo
+## Title-koKR: BattleInfo
+## Title-ptBR: BattleInfo
+## Title-ruRU: BattleInfo
+## Title-zhCN: BattleInfo 战场助手
+## Title-zhTW: 戰場資訊增強
+## Notes: Shows team sizes, a resurrection countdown, win rates and more in battlegrounds. Feedback: farmer1992@gmail.com
+## Notes-deDE: Zeigt auf Schlachtfeldern Teamgrößen, den Countdown des Geistheilers, Siegquoten und mehr. Feedback: farmer1992@gmail.com
+## Notes-esES: Muestra en los campos de batalla el tamaño de los equipos, la cuenta atrás de resurrección, los porcentajes de victorias y más. Comentarios: farmer1992@gmail.com
+## Notes-esMX: Muestra en los campos de batalla el tamaño de los equipos, la cuenta regresiva de resurrección, los porcentajes de victorias y más. Comentarios: farmer1992@gmail.com
+## Notes-frFR: Affiche sur les champs de bataille la taille des équipes, le compte à rebours de résurrection, les taux de victoire et plus encore. Commentaires : farmer1992@gmail.com
+## Notes-itIT: Mostra nei campi di battaglia la dimensione delle squadre, il conto alla rovescia della resurrezione, le percentuali di vittoria e altro. Commenti: farmer1992@gmail.com
+## Notes-koKR: 전장에서 팀 인원, 부활 시간, 승률 등을 보여 줍니다. 의견: farmer1992@gmail.com
+## Notes-ptBR: Mostra nos campos de batalha o tamanho das equipes, a contagem regressiva de ressurreição, as taxas de vitória e muito mais. Comentários: farmer1992@gmail.com
+## Notes-ruRU: Показывает на полях боя численность команд, время до воскрешения, процент побед и многое другое. Отзывы: farmer1992@gmail.com
+## Notes-zhCN: 在战场中显示双方人数、复活倒计时、胜率等信息。反馈：farmer1992@gmail.com
+## Notes-zhTW: 在戰場中顯示雙方人數、復活倒數、勝率等資訊。問題與建議：farmer1992@gmail.com
 ## Author: Boshi Lian(farmer1992@gmail.com)
 ## Version: @project-version@
 ## SavedVariablesPerCharacter: BatteInfoSettings, BatteInfoStat

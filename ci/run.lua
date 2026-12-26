@@ -21,6 +21,10 @@ end
 local function CheckLocales()
     print("translations")
     local english = locales.English()
+    local toc = locales.TocFields()
+    for _, name in ipairs({"Title", "Notes"}) do
+        Expect((toc[name] or "") ~= "", "the TOC misses: " .. name)
+    end
     for _, language in ipairs(locales.LANGUAGES) do
         local translated = locales.Load(language)
         for phrase, text in pairs(english) do
@@ -30,6 +34,9 @@ local function CheckLocales()
         end
         for phrase in pairs(translated) do
             Expect(english[phrase], language .. " translates an unused phrase: " .. phrase)
+        end
+        for _, name in ipairs({"Title-", "Notes-"}) do
+            Expect((toc[name .. language] or "") ~= "", "the TOC misses: " .. name .. language)
         end
     end
 end
