@@ -4,6 +4,11 @@ local RegAddonLoaded = ADDONSELF.regaddonloaded
 
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
+-- the mainline UI already has class colors here, and its own icons tell party from raid members
+if ADDONSELF.IsMainlineUI then
+    return
+end
+
 -- local SCALE = 1.5
 -- local function ResizePin()
 --     BattlefieldMapFrame.groupMembersDataProvider:SetUnitPinSize("player", BATTLEFIELD_MAP_PLAYER_SIZE * SCALE)
@@ -57,8 +62,7 @@ local function UpdatePinTexture()
         end
     else
         -- Blizzard no longer exposes UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR; SetAppearanceField ignores nil
-        -- the default is true on mainline UI and false on Classic
-        local defaultUseClassColor = UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR or ADDONSELF.IsMainlineUI
+        local defaultUseClassColor = UNIT_POSITION_FRAME_DEFAULT_USE_CLASS_COLOR or false
         for _, pin in pairs(AllPins()) do
             pin:SetAppearanceField("party", "useClassColor", defaultUseClassColor)
             pin:SetAppearanceField("raid", "useClassColor", defaultUseClassColor)

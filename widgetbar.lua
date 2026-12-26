@@ -3,8 +3,10 @@ local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
-local f = CreateFrame("Frame")
+-- without the parent the UI scale does not apply and the labels drift away from the score widgets
+local f = CreateFrame("Frame", nil, UIParent)
 f:SetAllPoints(UIWidgetTopCenterContainerFrame)
+ADDONSELF.widgetbar = f
 
 -- do
 --     local av = CreateFrame("Frame", nil, f)
@@ -25,11 +27,11 @@ local function GetSpiritHealerText()
 		local c = 31515 -- magic :(
 		local x = mod(c - mod((( GetTime() - spirittime)) * 1000, c), c) / 1000 + 1
 		if x > 30 then
-			return L["Spirit healing ..."]
+			return L["Resurrecting..."]
         end
-		return L["Spirit heal AE in: %s Secs"]:format(GREEN_FONT_COLOR:WrapTextInColorCode(floor(x)))
+		return L["Next resurrection in %s sec"]:format(GREEN_FONT_COLOR:WrapTextInColorCode(floor(x)))
 	else
-		return L["Spirit heal AE: not dead"]
+		return L["Next resurrection: unknown"]
 	end
 end
 
@@ -200,6 +202,7 @@ local function OnUpdate()
 
     RequestBattlefieldScoreData()
 end
+f.Update = OnUpdate
 
 -- RegEvent("AREA_POIS_UPDATED", function()
 --     UpdateAlteracNumbers()
@@ -354,7 +357,7 @@ RegEvent("ADDON_LOADED", function()
         factionLoc[FACTION_ALLIANCE] = C_CreatureInfo.GetFactionInfo(1).name
         factionLoc[FACTION_HORDE] = C_CreatureInfo.GetFactionInfo(2).name
 
-        local showTooltip = function(faction)
+        local showTooltip = function(faction, clickable)
             if not num.stat then
                 return
             end
@@ -377,7 +380,7 @@ RegEvent("ADDON_LOADED", function()
                 local rank = math.floor(stat.rank / stat.count)
                 local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
-                    tooltip:AddDoubleLine(L["Avg Rank"], rankName .. " (R" .. rankNumber .. ")")
+                    tooltip:AddDoubleLine(L["Average rank"], rankName .. " (R" .. rankNumber .. ")")
                     tooltip:AddLine(" ")
                 end
             end
@@ -385,6 +388,11 @@ RegEvent("ADDON_LOADED", function()
             for c, n in pairs(stat.class) do
                 local color = GetClassColorObj(c)
                 tooltip:AddDoubleLine(color:WrapTextInColorCode(ADDONSELF.CLASS_LOC[c]), n)
+            end
+
+            if clickable then
+                tooltip:AddLine(" ")
+                tooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(L["Click to announce to your team"]))
             end
 
             tooltip:Show()
@@ -413,18 +421,11 @@ RegEvent("ADDON_LOADED", function()
                 local rank = math.floor(stat.rank / stat.count)
                 local rankName, rankNumber = ADDONSELF.GetRankInfo(rank, faction)
                 if rankName and rankNumber then
-                    text = text .. " " .. L["Avg Rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
+                    text = text .. " " .. L["Average rank"] .. ":" .. rankName .. " (R" .. rankNumber .. ")"
                 end
             end            
 
-            -- addons can not send chat while this restriction is active
-            if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
-                ADDONSELF.Print(text)
-                return
-            end
-
-            local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-            sendChatMessage(text, "INSTANCE_CHAT")
+            ADDONSELF.SendToTeam(text)
         end
 
         -- faction tabs of the score board, which one exists depends on the client
@@ -449,7 +450,7 @@ RegEvent("ADDON_LOADED", function()
                 yellComposition(FACTION_ALLIANCE)
             end)
             t:SetScript("OnEnter", function()
-                showTooltip(FACTION_ALLIANCE)
+                showTooltip(FACTION_ALLIANCE, true)
             end)
             t:SetScript("OnLeave", hideTooltip)
             hookScoreTabs(2, FACTION_ALLIANCE)
@@ -466,13 +467,13 @@ RegEvent("ADDON_LOADED", function()
 
         do
             local t =  CreateFrame("Frame", nil, num)
-            t:SetPoint("TOPLEFT", num, 0, -30)
+            t:SetPoint("TOPLEFT", num, 0, -33)
             t:SetSize(35, 21)
             t:SetScript("OnMouseUp", function()
                 yellComposition(FACTION_HORDE)
             end)
             t:SetScript("OnEnter", function()
-                showTooltip(FACTION_HORDE)
+                showTooltip(FACTION_HORDE, true)
             end)
             t:SetScript("OnLeave", hideTooltip)
             hookScoreTabs(3, FACTION_HORDE)
@@ -481,7 +482,7 @@ RegEvent("ADDON_LOADED", function()
             t:SetScript("OnDragStop", dragStop)
 
             local l = t:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-            l:SetPoint("TOPLEFT", num, 0, -30)
+            l:SetPoint("TOPLEFT", num, 0, -33)
             f.num.horde = l
             setFontSize(l)
             -- l:SetText("20")

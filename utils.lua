@@ -17,8 +17,6 @@ end
 local BattleZoneHelper = {}
 ADDONSELF.BattleZoneHelper = BattleZoneHelper
 
-BattleZoneHelper.IsBCC = (_G.WOW_PROJECT_ID == _G.WOW_PROJECT_BURNING_CRUSADE_CLASSIC)
-
 -- Forever (1.60.x) runs on the mainline UI: no WorldStateScoreFrame and most battlefield globals moved to C_PvP
 ADDONSELF.IsMainlineUI = (C_PvP and C_PvP.GetScoreInfo) ~= nil
 
@@ -67,6 +65,24 @@ ADDONSELF.GetRankInfo = function(rank, faction)
     end
 end
 
+ADDONSELF.SendToTeam = function(text)
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
+        -- Addons can not send chat during a match, only the player can. Opening the chat box from here could
+        -- taint it and block what the player types, so only fill in a box that is already open.
+        local editBox = ChatFrameUtil and ChatFrameUtil.GetActiveWindow()
+        if editBox then
+            editBox:Insert(text)
+        else
+            ADDONSELF.Print(text)
+            ADDONSELF.Print(L["Addons cannot send chat during a match. To send this yourself, type /i and a space in the chat box, click the number again and press Enter."])
+        end
+        return
+    end
+
+    local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+    sendChatMessage(text, "INSTANCE_CHAT")
+end
+
 -- nil when names carry a surname instead of a realm
 ADDONSELF.GetPlayerRealm = function(name)
     if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
@@ -104,13 +120,17 @@ BattleZoneHelper.MAPNAME_STRAND = GetMapInfoSafe(BattleZoneHelper.MAPID_STRAND)
 BattleZoneHelper.MAPID_CONQUEST = 169
 BattleZoneHelper.MAPNAME_CONQUEST = GetMapInfoSafe(BattleZoneHelper.MAPID_CONQUEST)
 
--- ( 1 for Alterac Valley, 2 for Warsong Gulch, 3 for Arathi Basin, 4 for Eye of the Storm, 5 for Strand of the Ancients, 6 for Isle of Conquest
+BattleZoneHelper.MAPID_DARKSPEAR = 2524
+BattleZoneHelper.MAPNAME_DARKSPEAR = GetMapInfoSafe(BattleZoneHelper.MAPID_DARKSPEAR)
+
+-- ( 1 for Alterac Valley, 2 for Warsong Gulch, 3 for Arathi Basin, 4 for Eye of the Storm, 5 for Strand of the Ancients, 6 for Isle of Conquest, 7 for Darkspear Islands
 BattleZoneHelper.BGID_ALTERAC = 1
 BattleZoneHelper.BGID_WARSONG = 2
 BattleZoneHelper.BGID_ARATHI = 3
 BattleZoneHelper.BGID_STORM = 4
 BattleZoneHelper.BGID_STRAND = 5
 BattleZoneHelper.BGID_CONQUEST = 6
+BattleZoneHelper.BGID_DARKSPEAR = 7
 
 BattleZoneHelper.BGID_MAPNAME_MAP = {
     [BattleZoneHelper.BGID_ALTERAC] = BattleZoneHelper.MAPNAME_ALTERAC,
@@ -119,16 +139,16 @@ BattleZoneHelper.BGID_MAPNAME_MAP = {
     [BattleZoneHelper.BGID_STORM] = BattleZoneHelper.MAPNAME_STORM,
     [BattleZoneHelper.BGID_STRAND] = BattleZoneHelper.MAPNAME_STRAND,
     [BattleZoneHelper.BGID_CONQUEST] = BattleZoneHelper.MAPNAME_CONQUEST,
+    [BattleZoneHelper.BGID_DARKSPEAR] = BattleZoneHelper.MAPNAME_DARKSPEAR,
 }
 
-BattleZoneHelper.MAPNAME_BGID_MAP = {
-    [BattleZoneHelper.MAPNAME_ALTERAC] = BattleZoneHelper.BGID_ALTERAC,
-    [BattleZoneHelper.MAPNAME_WARSONG] = BattleZoneHelper.BGID_WARSONG,
-    [BattleZoneHelper.MAPNAME_ARATHI]  = BattleZoneHelper.BGID_ARATHI,
-    [BattleZoneHelper.MAPNAME_STORM] = BattleZoneHelper.BGID_STORM,
-    [BattleZoneHelper.MAPNAME_STRAND] = BattleZoneHelper.BGID_STRAND,
-    [BattleZoneHelper.MAPNAME_CONQUEST] = BattleZoneHelper.BGID_CONQUEST,
-}
+-- maps that the client does not have are left out
+BattleZoneHelper.MAPNAME_BGID_MAP = {}
+for bgid, name in pairs(BattleZoneHelper.BGID_MAPNAME_MAP) do
+    if name ~= "" then
+        BattleZoneHelper.MAPNAME_BGID_MAP[name] = bgid
+    end
+end
 
 
 
@@ -199,5 +219,5 @@ end
 -- end
 
 RegEvent("ADDON_LOADED", function()
-    ADDONSELF.Print(L["BattleInfo Loaded"])
+    ADDONSELF.Print(L["Loaded. Type /bi for options."])
 end)

@@ -4,3 +4,6 @@ ignore:
   - README.md
   - extract_locale.sh
   - LICENSE
+  - tests
+  - ci
+  - .github

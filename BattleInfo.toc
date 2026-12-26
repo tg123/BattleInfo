@@ -35,7 +35,13 @@ utils.lua
 #quickjoin.lua
 #newbattle.lua
 widgetbar.lua
+ready.lua
 auto.lua
 map.lua
 stat.lua
 cli.lua
+
+#@debug@
+tests\ingame.lua
+tests\debugolem.lua
+#@end-debug@

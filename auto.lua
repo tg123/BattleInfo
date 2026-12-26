@@ -31,6 +31,27 @@ end)
 
 -- end
 
+ADDONSELF.UpdateAutoLeave = function(leaveButton)
+    if timetoleave == 0 then
+        return
+    end
+
+    -- if AnyPennyLeft() then
+    --     ADDONSELF.Print(L["Waiting for Bunker/Tower to be destroyed, stopping auto-leave"])
+    --     timetoleave = 0
+    --     return
+    -- end
+
+    local left = math.max(0, timetoleave - time())
+
+    if left == 0 then
+        timetoleave = 0
+        LeaveBattlefield()
+    end
+
+    leaveButton:SetText(LEAVE_BATTLEGROUND .. GREEN_FONT_COLOR:WrapTextInColorCode("(" .. left .. ")"))
+end
+
 RegEvent("ADDON_LOADED", function()
     local leaveButton = WorldStateScoreFrameLeaveButton
     local updater = leaveButton
@@ -45,24 +66,6 @@ RegEvent("ADDON_LOADED", function()
     end
 
     updater:HookScript("OnUpdate", function()
-        if timetoleave == 0 then
-            return
-        end
-
-        -- if AnyPennyLeft() then
-        --     ADDONSELF.Print(L["Waiting for Bunker/Tower to be destroyed, stopping auto-leave"])
-        --     timetoleave = 0
-        --     return
-        -- end
-
-        local left = math.max(0, timetoleave - time())
-
-        if left == 0 then
-            timetoleave = 0
-            LeaveBattlefield()
-        end
-
-        leaveButton:SetText(LEAVE_BATTLEGROUND .. GREEN_FONT_COLOR:WrapTextInColorCode("(" .. left .. ")"))
-
+        ADDONSELF.UpdateAutoLeave(leaveButton)
     end)
 end)

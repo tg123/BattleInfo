@@ -117,17 +117,17 @@ RegEvent("PLAYER_LOGIN", function()
     end
 
     do
-        local b = createCheckbox(L["Show Spirit heal AE Timer"], "show_spirit_heal", true)
+        local b = createCheckbox(L["Show spirit healer countdown"], "show_spirit_heal", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end
 
     do
-        local b = createCheckbox(L["Show Battleground time elapsed"], "show_time_elapsed", true)
+        local b = createCheckbox(L["Show battle duration"], "show_time_elapsed", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end
 
     do
-        local b = createCheckbox(L["Show team number next to faction crest"], "show_number", true)
+        local b = createCheckbox(L["Show number of players per team"], "show_number", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end
 
@@ -137,17 +137,7 @@ RegEvent("PLAYER_LOGIN", function()
     -- end
 
     do
-        local b = createCheckbox(L["Replace Enter Battle Button with count down"], "replace_enter_battle", true)
-        b:SetPoint("TOPLEFT", f, 15, nextpos())
-    end
-
-    do
-        local b = createCheckbox(L["Replace Hide Button with CTRL+Hide=Leave"], "replace_hide_battle", true)
-        b:SetPoint("TOPLEFT", f, 15, nextpos())
-    end
-
-    do
-        local b = createCheckbox(L["Auto focus on Quick Join Text box"], "focus_quickjoin", false)
+        local b = createCheckbox(L["Show time left to enter when a battleground is ready"], "show_enter_countdown", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end
 
@@ -163,7 +153,7 @@ RegEvent("PLAYER_LOGIN", function()
 
         local l = s:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         l:SetPoint("RIGHT", s, "LEFT", -20, 1)
-        l:SetText(L["Auto Leave battle ground when game ends in"])
+        l:SetText(L["Leave finished battlegrounds after"])
         
         s:SetPoint("TOPLEFT", f, 40 + l:GetStringWidth(), nextpos(45))
 
@@ -181,23 +171,18 @@ RegEvent("PLAYER_LOGIN", function()
         triggerCallback(key, GetConfigOrDefault(key, 3))
     end
 
-    do
-        local b = createCheckbox(L["Flash Icon taskbar when battle ground is ready to join"], "flash_icon", true)
-        b:SetPoint("TOPLEFT", f, 15, nextpos())
-    end
-
-    do
-        local b = createCheckbox(L["Battle Mini Map unit color"], "map_unit_color", true)
+    if not ADDONSELF.IsMainlineUI then
+        local b = createCheckbox(L["Show class colors on the battlefield map"], "map_unit_color", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end    
 
     do
-        local b = createCheckbox(L["World State Score panel class color"], "wsp_unit_color", true)
+        local b = createCheckbox(L["Show class colors on the scoreboard"], "wsp_unit_color", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end    
 
     do
-        local b = createCheckbox(L["Show statistics panel"], "stat_window", true)
+        local b = createCheckbox(L["Show win rates next to the PvP window"], "stat_window", true)
         b:SetPoint("TOPLEFT", f, 15, nextpos())
     end    
 
@@ -235,7 +220,7 @@ RegEvent("PLAYER_LOGIN", function()
         b:SetWidth(200)
         b:SetHeight(25)
         b:SetPoint("BOTTOMLEFT", 15, 40)
-        b:SetText(L["Reset win rate statistics data"])
+        b:SetText(L["Reset win rates"])
         b:SetScript("OnClick", function()
             BatteInfoStat = nil
             C_UI.Reload()

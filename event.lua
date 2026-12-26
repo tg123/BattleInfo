@@ -5,6 +5,7 @@ f:RegisterEvent("ADDON_LOADED")
 
 local m = {}
 local a = {}
+ADDONSELF.events = m
 
 f:SetScript("OnEvent", function(self, event, ...)
     if event == "ADDON_LOADED" then
