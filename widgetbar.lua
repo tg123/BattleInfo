@@ -1,6 +1,7 @@
 local _, ADDONSELF = ...
 local L = ADDONSELF.L
 local RegEvent = ADDONSELF.regevent
+local BattleZoneHelper = ADDONSELF.BattleZoneHelper
 local RegisterKeyChangedCallback = ADDONSELF.RegisterKeyChangedCallback 
 
 -- without the parent the UI scale does not apply and the labels drift away from the score widgets
@@ -21,11 +22,14 @@ ADDONSELF.widgetbar = f
 -- end
 
 local spirittime
+local resurrectionInterval = 31515
+local resurrectionStartOffsets = {
+    [BattleZoneHelper.BGID_WARSONG] = 5,
+}
 
 local function GetSpiritHealerText()
 	if spirittime then
-		local c = 31515 -- magic :(
-		local x = mod(c - mod((( GetTime() - spirittime)) * 1000, c), c) / 1000 + 1
+		local x = mod(resurrectionInterval - mod((( GetTime() - spirittime)) * 1000, resurrectionInterval), resurrectionInterval) / 1000 + 1
 		if x > 30 then
 			return L["Resurrecting..."]
         end
@@ -36,8 +40,17 @@ local function GetSpiritHealerText()
 end
 
 local function UpdatepiritHealerText()
-    if GetAreaSpiritHealerTime() > 0 then 
-        spirittime = GetTime() + GetAreaSpiritHealerTime()
+    local spiritHealerTime = GetAreaSpiritHealerTime()
+    if spiritHealerTime > 0 then
+        spirittime = GetTime() + spiritHealerTime
+    elseif not spirittime then
+        local bgid = ADDONSELF.InBattleground()
+        local elapsed = ADDONSELF.GetBattleSeconds()
+        if bgid and elapsed > 0 then
+            local offset = resurrectionStartOffsets[bgid] or 0
+            local phase = mod((elapsed + offset) * 1000, resurrectionInterval)
+            spirittime = GetTime() + (resurrectionInterval - phase) / 1000
+        end
     end
 
     f.spiritlabel:SetText(GetSpiritHealerText())

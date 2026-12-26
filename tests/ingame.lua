@@ -467,6 +467,50 @@ Test("world", "elapsed time label", function()
     end)
 end)
 
+Test("world", "spirit timer starts with the battleground", function()
+    local bar = ADDONSELF.widgetbar
+    local elapsed = 0
+    local bgid = BattleZoneHelper.BGID_ALTERAC
+    local fields = {
+        InBattleground = function()
+            return bgid
+        end,
+        GetBattleSeconds = function()
+            return elapsed
+        end,
+    }
+    local stubs = {
+        GetAreaSpiritHealerTime = function()
+            return 0
+        end,
+        UIWidgetTopCenterContainerFrame = {
+            GetChildren = function()
+                return {IsShown = function() return true end}
+            end,
+        },
+        RequestBattlefieldScoreData = function() end,
+    }
+
+    WithFields(fields, function()
+        WithGlobals(stubs, {bar.Update}, function()
+            Fire("PLAYER_ENTERING_WORLD")
+            bar.Update()
+            Equal(bar.spiritlabel:GetText(), ADDONSELF.L["Next resurrection: unknown"], "timer before start")
+
+            elapsed = 3
+            bar.Update()
+            local alterac = ADDONSELF.L["Next resurrection in %s sec"]:format(GREEN_FONT_COLOR:WrapTextInColorCode("29"))
+            Equal(bar.spiritlabel:GetText(), Shown(alterac), "Alterac Valley countdown")
+
+            Fire("PLAYER_ENTERING_WORLD")
+            bgid = BattleZoneHelper.BGID_WARSONG
+            bar.Update()
+            local warsong = ADDONSELF.L["Next resurrection in %s sec"]:format(GREEN_FONT_COLOR:WrapTextInColorCode("24"))
+            Equal(bar.spiritlabel:GetText(), Shown(warsong), "Warsong Gulch countdown")
+        end)
+    end)
+end)
+
 Test("world", "auto leave", function()
     local now, winner, left = 1000, nil, 0
     local stubs = {
