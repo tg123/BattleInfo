@@ -7,10 +7,6 @@ ignore = {
     "61.", -- whitespace
 }
 
-files["locales.lua"] = {
-    ignore = { "542" }, -- empty if branch for enUS default locale
-}
-
 files["tests/*.lua"] = {
     globals = { "SLASH_BATTLEINFOTEST1" },
     read_globals = { "CHARACTER_FRAME_HEIGHT", "C_Timer", "Debugolem", "Enum", "GetBuildInfo", "UnitGUID", "UnitIsGhost" },

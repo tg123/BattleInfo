@@ -27,6 +27,10 @@ During a match the client may not let addons send chat. Then type `/i` and a spa
  * `/bi` opens the options
  * `/bi fontsize 14` changes the text size on top of the screen, `0` restores the default
 
+## Translations
+
+Translations live in this repository: `locales.lua` for the addon, and the `Title` and `Notes` lines of `BattleInfo.toc` for the addon list. Send a pull request to improve them. `ci/run.lua` fails when a language misses a phrase.
+
 ## Tests
 
 A git checkout linked into `Interface\AddOns` also loads the files in `tests`, which the released package does not have.
