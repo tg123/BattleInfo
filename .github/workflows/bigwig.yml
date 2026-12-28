@@ -13,8 +13,17 @@ jobs:
     - name: Create Package
       uses: BigWigsMods/packager@master
       with:
+        args: -S -d  # no upload until the package is checked
+
+    - name: Check packaged addon with wowlua-ls
+      run: bash ci/check_package.sh
+
+    # The packager can't upload an existing ZIP, so this builds it again from
+    # the same commit.
+    - name: Upload Package
+      uses: BigWigsMods/packager@master
+      with:
         args: -S
       env:
         CF_API_KEY: ${{ secrets.CF_API_KEY }}
         WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-        
